@@ -103,6 +103,7 @@ export class Configurator {
       document.removeEventListener('scroll', this._onScroll, true);
       window.removeEventListener('resize', this._onScroll);
       if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._onScroll);
+      if (this._ro) { this._ro.disconnect(); this._ro = null; }
     }
     if (this._raf2) cancelAnimationFrame(this._raf2);
     if (this.viewer) { this.viewer.dispose(); this.viewer = null; }
@@ -175,6 +176,9 @@ export class Configurator {
         return;
       }
       const full = v.offsetHeight;
+      // Not laid out yet (still detached, or hidden): measuring now would park the
+      // divider line mid-viewer until the first scroll. The ResizeObserver retries.
+      if (!full) return;
       const min = parseFloat(getComputedStyle(v).getPropertyValue('--vmin')) || 260;
       const h = Math.max(min, Math.min(full, pnl.getBoundingClientRect().top - v.getBoundingClientRect().top));
       const p = full > min ? (full - h) / (full - min) : 0;
@@ -189,7 +193,14 @@ export class Configurator {
     document.addEventListener('scroll', this._onScroll, { capture: true, passive: true });
     window.addEventListener('resize', this._onScroll);
     if (this._mq && this._mq.addEventListener) this._mq.addEventListener('change', this._onScroll);
-    update();
+    // The refs fire before lit-html attaches the page, so the first measurement waits a
+    // frame; layout shifts with no scroll (web fonts, svh changes) re-measure too.
+    if (window.ResizeObserver) {
+      this._ro = new ResizeObserver(this._onScroll);
+      this._ro.observe(this._viewerEl);
+      this._ro.observe(this._panelEl);
+    }
+    this._onScroll();
   }
 
   canvasRef() {
