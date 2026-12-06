@@ -1,0 +1,22 @@
+{
+  "name": "shed-configurator",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Shed 01: interactive 3D shed configurator (placeholder geometry)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:canvas": "esbuild src/viewer/shed-viewer.js --bundle --format=iife --global-name=ShedViewer --minify --legal-comments=inline --outfile=design-canvas/shed-viewer.bundle.js"
+  },
+  "dependencies": {
+    "@pmndrs/assets": "^1.7.0",
+    "lit-html": "^3.2.1",
+    "three": "~0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "vite": "^5.4.11"
+  }
+}

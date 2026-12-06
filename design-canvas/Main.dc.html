@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Shed 01 Configurator</title>
+<script src="./support.js"></script>
+<script src="/_blob/82ea7fb964aa1a883e25aa75abd2d5f4"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4F3F0}
+*{box-sizing:border-box}
+a{color:#111}a:hover{color:#444}
+.app{height:100vh;display:flex;flex-direction:column;background:#F4F3F0;color:#111;font-family:'Space Grotesk',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;line-height:1.3}
+.top{height:56px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px;border-bottom:1px solid #111}
+.main{flex:1;min-height:0;display:flex}
+.viewer{position:relative;flex:1 1 auto;min-width:0;overflow:hidden;background:#E8E6E1;transition:background-color .7s ease;container-type:inline-size}
+.app[data-mode="dusk"] .viewer{background:#CDB8A6}
+.app[data-mode="night"] .viewer{background:#0F1216}
+.giant{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-weight:700;font-size:14vw;font-size:17cqw;line-height:.8;letter-spacing:-.06em;white-space:nowrap;color:#DDDAD3;pointer-events:none;user-select:none;transition:color .7s ease;z-index:0}
+.app[data-mode="dusk"] .giant{color:#C4AD9A}
+.app[data-mode="night"] .giant{color:#161A20}
+.gl{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;cursor:grab;touch-action:none;outline:none}
+.gl:active{cursor:grabbing}
+.ov{position:absolute;z-index:2;display:flex;gap:12px;color:#111;transition:color .7s ease}
+.app[data-mode="night"] .ov{color:#ECEAE5}
+.ov-tl{top:20px;left:24px;flex-direction:column;gap:6px;pointer-events:none}
+.ov-tr{top:20px;right:24px}
+.ov-bl{bottom:20px;left:24px}
+.ov-br{bottom:20px;right:24px}
+.ov-asm{top:84px;left:50%;transform:translateX(-50%);flex-direction:column;align-items:center;gap:8px;max-width:calc(100% - 32px)}
+.ov-hint{bottom:84px;left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap;opacity:.75}
+.ov-load{inset:0;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:24px}
+.seg{display:flex}
+.vbtn{appearance:none;-webkit-appearance:none;margin:0;height:44px;padding:0 14px;border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.seg .vbtn+.vbtn{border-left:0}
+.vbtn:hover{background:rgba(17,17,17,.07)}
+.vbtn:disabled{opacity:.35;cursor:not-allowed;background:transparent}
+.app[data-mode="night"] .vbtn:hover{background:rgba(236,234,229,.12)}
+.vbtn[aria-pressed="true"]{background:#111;color:#E8E6E1;border-color:#111}
+.panel .vbtn[aria-pressed="true"]{color:#F4F3F0}
+.app[data-mode="dusk"] .viewer .vbtn[aria-pressed="true"]{color:#CDB8A6}
+.app[data-mode="night"] .viewer .vbtn[aria-pressed="true"]{background:#ECEAE5;color:#0F1216;border-color:#ECEAE5}
+.ov-asm .seg .vbtn{background:rgba(232,230,225,.72)}
+.app[data-mode="dusk"] .ov-asm .seg .vbtn{background:rgba(205,184,166,.72)}
+.app[data-mode="night"] .ov-asm .seg .vbtn{background:rgba(15,18,22,.72)}
+.ov-asm .seg .vbtn[aria-pressed="true"]{background:#111}
+.app[data-mode="night"] .ov-asm .seg .vbtn[aria-pressed="true"]{background:#ECEAE5}
+.dot{width:8px;height:8px;border:1px solid currentColor;display:inline-block;flex:none}
+.vbtn[aria-pressed="true"] .dot{background:currentColor}
+.panel{width:440px;flex:none;display:flex;flex-direction:column;border-left:1px solid #111;background:#F4F3F0;min-height:0}
+.panel-in{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #111;border-bottom:1px solid #111}
+.cell{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cell:nth-child(even){border-left:1px solid #111}
+.cell:nth-child(n+3){border-top:1px solid #111}
+.sec{padding:28px 28px 32px;border-bottom:1px solid #111}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.grid{display:grid;gap:1px;background:#111;border:1px solid #111}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opt{appearance:none;-webkit-appearance:none;border:0;border-radius:0;margin:0;position:relative;background:#F4F3F0;color:#111;text-align:left;padding:14px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;cursor:pointer;font:inherit;transition:background-color .15s ease,color .15s ease}
+.opt:hover{background:#E9E7E2}
+.opt[aria-pressed="true"]{background:#111;color:#F4F3F0}
+.ico{width:48px;height:32px;display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:miter;stroke-linecap:square;flex:none}
+.oname{display:block;font-size:15px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.osub{display:block;margin-top:4px;color:#5E5C57}
+.opt[aria-pressed="true"] .osub{color:#B9B7B1}
+.mark{position:absolute;top:10px;right:10px;width:8px;height:8px;background:#FF4F00;display:none}
+.opt[aria-pressed="true"] .mark{display:block}
+.sws{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.sw{appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;padding:0;margin:0;cursor:pointer;display:flex;flex-direction:column;gap:10px;font:inherit;color:#111;text-align:left;min-width:0}
+.chip{display:block;width:100%;aspect-ratio:1/1;border:1px solid rgba(17,17,17,.22);outline:2px solid transparent;outline-offset:3px;transition:outline-color .15s ease}
+.sw:hover .chip{outline-color:rgba(17,17,17,.3)}
+.sw[aria-pressed="true"] .chip{outline-color:#111}
+.swl{color:#5E5C57;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw[aria-pressed="true"] .swl{color:#111}
+.list{border-top:1px solid #111}
+.tog{appearance:none;-webkit-appearance:none;border:0;border-radius:0;border-bottom:1px solid #111;background:transparent;width:100%;margin:0;display:flex;align-items:center;gap:16px;padding:16px 0;cursor:pointer;text-align:left;font:inherit;color:#111;min-height:68px}
+.tog:disabled{cursor:not-allowed}
+.tog:disabled .track{opacity:.45}
+.tmini:disabled{cursor:not-allowed;opacity:.45}
+.tog-t{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.track{width:44px;height:24px;border:1.5px solid #111;position:relative;flex:none;transition:background-color .15s ease;display:block}
+.knob{position:absolute;top:3px;left:3px;width:15px;height:15px;background:#111;transition:transform .18s ease,background-color .18s ease}
+.tog[aria-pressed="true"] .track,.tmini[aria-pressed="true"] .track{background:#111}
+.tog[aria-pressed="true"] .knob,.tmini[aria-pressed="true"] .knob{transform:translateX(20px);background:#F4F3F0}
+.lrow{display:flex;align-items:stretch;border-bottom:1px solid #111}
+.lbtn{appearance:none;-webkit-appearance:none;border:0;border-radius:0;margin:0;background:transparent;color:#111;font:inherit;text-align:left;cursor:pointer;flex:1;min-width:0;display:flex;align-items:center;gap:16px;padding:14px 28px;min-height:64px;transition:background-color .15s ease}
+.lbtn:hover{background:#E9E7E2}
+.lbtn[aria-pressed="true"]{background:#111;color:#F4F3F0}
+.lnum{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;background:#111;color:#F4F3F0;letter-spacing:0}
+.lbtn[aria-pressed="true"] .lnum{background:#FF4F00;color:#111}
+.ltext{display:flex;flex-direction:column;gap:5px;min-width:0}
+.lname{font-size:16px;font-weight:500;letter-spacing:-.01em}
+.lspec{color:#5E5C57;text-transform:none;letter-spacing:.02em;font-size:12px}
+.lbtn[aria-pressed="true"] .lspec{color:#B9B7B1}
+.lrow[data-on="false"] .lbtn{opacity:.45}
+.tmini{appearance:none;-webkit-appearance:none;border:0;border-radius:0;margin:0;background:transparent;cursor:pointer;padding:0 28px 0 8px;display:flex;align-items:center;min-height:64px}
+.foot{flex:none;border-top:1px solid #111;background:#F4F3F0;padding:16px 28px 20px;display:flex;flex-direction:column;gap:14px}
+.cta{appearance:none;-webkit-appearance:none;border:0;border-radius:0;margin:0;background:#111;color:#F4F3F0;height:56px;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-family:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;font-size:16px;font-weight:500;letter-spacing:-.01em;cursor:pointer}
+.cta:hover{background:#2B2B2B}
+.lnk{appearance:none;-webkit-appearance:none;border:0;background:none;padding:0;margin:0;color:#111;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.vbtn:focus-visible,.opt:focus-visible,.sw:focus-visible,.tog:focus-visible,.cta:focus-visible,.lnk:focus-visible,.lbtn:focus-visible,.tmini:focus-visible{outline:2px solid #D94300;outline-offset:2px}
+.opt:focus-visible,.lbtn:focus-visible{outline-offset:-4px}
+.stage{position:absolute;inset:0}
+.vline{display:none}
+.ov-expand{display:none}
+.scroll-cue{display:none}
+@keyframes cue{0%,100%{transform:translateY(-2px);opacity:.5}50%{transform:translateY(3px);opacity:1}}
+@media (max-width:960px){
+.scroll-cue{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;color:#5E5C57}
+.scroll-cue svg{animation:cue 1.8s ease-in-out infinite}
+html,body,.app{overflow-anchor:none}
+.app{position:relative}
+.viewer{--vmin:300;position:sticky;top:0;z-index:20;clip-path:inset(0 0 calc(var(--vfull,0px) - var(--vh,0px)) 0)}
+.stage{transform-origin:50% 0;transform:scale(var(--k,1));will-change:transform}
+.vline{display:block;position:absolute;left:0;right:0;top:0;height:1px;background:#111;z-index:4;transform:translateY(calc(var(--vh,0px) - 1px))}
+.ov-tr,.ov-asm{opacity:calc(1 - var(--p,0) * 2)}
+.ov-bl,.ov-br{opacity:calc(1 - var(--p,0) * 2);transform:translateY(calc(var(--vh,0px) - var(--vfull,0px)))}
+.ov-hint{opacity:calc(.75 - var(--p,0) * 2);transform:translate(-50%,calc(var(--vh,0px) - var(--vfull,0px)))}
+.viewer[data-c="1"] .ov-tr,.viewer[data-c="1"] .ov-bl,.viewer[data-c="1"] .ov-br,.viewer[data-c="1"] .ov-asm,.viewer[data-c="1"] .ov-hint{visibility:hidden}
+.ov-expand{display:inline-flex;top:16px;right:16px;opacity:calc((var(--p,0) - .5) * 2.2);background:rgba(232,230,225,.85)}
+.viewer:not([data-c="1"]) .ov-expand{visibility:hidden}
+.app[data-mode="dusk"] .ov-expand{background:rgba(205,184,166,.85)}
+.app[data-mode="night"] .ov-expand{background:rgba(15,18,22,.85)}
+.app{height:auto}
+.main{flex-direction:column}
+.viewer{flex:none;height:540px;height:clamp(340px,calc(100svh - 300px),540px)}
+.panel{width:auto;border-left:0;border-top:0}
+.panel-in{overflow:visible}
+.foot{position:sticky;bottom:0;z-index:5}
+.crumbs{display:none}
+}
+@media (max-width:560px){
+.top{padding:0 16px}
+.viewer{height:480px;height:clamp(300px,calc(100svh - 280px),480px)}
+.viewer{--vmin:240}
+.ov-tl{max-width:calc(100% - 210px)}
+.vl{font-size:13px !important}
+.fnote{display:none}
+.cta{height:50px}
+.ov-tl{top:16px;left:16px}
+.ov-tr{top:16px;right:16px}
+.ov-asm{top:72px;left:0;right:0;transform:none;max-width:none;padding:0 16px;align-items:flex-start;overflow-x:auto}
+.ov-bl{left:0;right:0;bottom:16px;padding:0 16px;overflow-x:auto}
+.ov-br{bottom:72px;right:16px}
+.ov-hint{bottom:128px}
+.vbtn{padding:0 11px}
+.sec{padding:24px 16px 28px}
+.intro{padding:4px 16px 24px !important}
+.lbtn{padding:14px 16px}
+.tmini{padding:0 16px 0 8px}
+.foot{padding:14px 16px 16px}
+.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sws{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sw{gap:7px}
+.swl{font-size:9px;letter-spacing:0}
+.h1{font-size:56px !important}
+.cell{padding:12px}
+}
+@media (prefers-reduced-motion: reduce){.scroll-cue svg{animation:none}}
+</style>
+</helmet>
+<div class="app" data-mode="{{mode}}" ref="{{appRef}}">
+
+<header class="top">
+<div class="brand" style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: 0.02em">
+<span aria-hidden="true" style="width: 14px; height: 14px; background: #111111; display: block"></span>
+<span>[BRAND]</span>
+</div>
+<div class="crumbs mono" style="color: #5E5C57">Shed 01 / Configure</div>
+<div class="mono" style="display: flex; align-items: center; gap: 8px; border: 1px solid #111111; height: 28px; padding: 0 10px">
+<span aria-hidden="true" style="width: 7px; height: 7px; background: #FF4F00; display: block"></span>
+<span>Placeholder model</span>
+</div>
+</header>
+
+<div class="main">
+
+<section class="viewer" aria-label="3D model viewer" ref="{{viewerRef}}">
+<div class="stage">
+<div class="giant" aria-hidden="true">{{giant}}</div>
+<canvas class="gl" ref="{{canvasRef}}" aria-label="Interactive 3D model of your shed. Drag to orbit, scroll or pinch to zoom."></canvas>
+</div>
+<div class="vline" aria-hidden="true"></div>
+
+<div class="ov ov-tl">
+<span class="mono">Shed 01</span>
+<span class="vl" style="font-size: 15px; font-weight: 500; letter-spacing: -0.01em">{{viewLabel}}</span>
+</div>
+
+<button type="button" class="ov ov-expand vbtn" onClick="{{expandViewer}}" aria-label="Show the full viewer"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.6"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"></path></svg>Full view</button>
+
+<div class="ov ov-tr">
+<div class="seg" role="group" aria-label="Lighting">
+<sc-for list="{{modes}}" as="it" hint-placeholder-count="3">
+<button type="button" class="vbtn" aria-pressed="{{it.on}}" onClick="{{it.pick}}">{{it.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{asmShow}}" hint-placeholder-val="{{ false }}">
+<div class="ov ov-asm">
+<div class="seg" role="group" aria-label="Assembly">
+<sc-for list="{{asmOpts}}" as="it" hint-placeholder-count="5">
+<button type="button" class="vbtn" aria-pressed="{{it.on}}" onClick="{{it.pick}}">{{it.label}}</button>
+</sc-for>
+</div>
+<span class="mono" style="opacity: 0.75; pointer-events: none">{{asmHint}}</span>
+</div>
+</sc-if>
+
+<div class="ov ov-bl">
+<div class="seg" role="group" aria-label="Camera view">
+<sc-for list="{{views}}" as="it" hint-placeholder-count="5">
+<button type="button" class="vbtn" aria-pressed="{{it.on}}" onClick="{{it.pick}}">{{it.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div class="ov ov-br">
+<button type="button" class="vbtn" aria-pressed="{{explodeOn}}" onClick="{{toggleExplode}}"><span class="dot" aria-hidden="true"></span>Explode</button>
+<button type="button" class="vbtn" aria-pressed="{{spinOn}}" onClick="{{toggleSpin}}"><span class="dot" aria-hidden="true"></span>Rotate</button>
+</div>
+
+<sc-if value="{{showHint}}" hint-placeholder-val="{{ true }}">
+<div class="ov ov-hint mono">Drag to orbit · Scroll or pinch to zoom</div>
+</sc-if>
+
+<sc-if value="{{planOn}}" hint-placeholder-val="{{ false }}">
+<div class="ov ov-hint mono">Scroll to zoom · Drag to pan</div>
+</sc-if>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+<div class="ov ov-load mono">Loading model</div>
+</sc-if>
+
+<sc-if value="{{glError}}" hint-placeholder-val="{{ false }}">
+<div class="ov ov-load mono">The 3D preview needs WebGL. Try another browser.</div>
+</sc-if>
+</section>
+
+<aside class="panel" aria-label="Configure your shed" ref="{{panelRef}}">
+<div class="panel-in">
+<div class="scroll-cue" aria-hidden="true">
+<span class="mono">Scroll to configure</span>
+<svg viewBox="0 0 24 24" width="16" height="16" style="fill: none; stroke: currentColor; stroke-width: 1.6"><path d="M6 9l6 6 6-6"></path></svg>
+</div>
+
+<sc-if value="{{isoOn}}" hint-placeholder-val="{{ false }}">
+<div class="intro" style="padding: 28px 28px 20px">
+<button type="button" class="lnk mono" onClick="{{backToBuilding}}">← Back to the building</button>
+<div class="mono" style="color: #5E5C57; margin-top: 28px">Assembly</div>
+<h1 class="h1" style="margin: 12px 0 0; font-size: 64px; line-height: 0.9; font-weight: 600; letter-spacing: -0.05em">{{iso.title}}</h1>
+<p style="margin: 16px 0 0; font-size: 16px; line-height: 1.45; color: #4F4D48; max-width: 34ch">{{iso.order}}. Select a layer to highlight it, or click one in the model.</p>
+</div>
+<sc-if value="{{iso.isWall}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 28px 16px; flex-wrap: wrap">
+<span class="mono" style="color: #5E5C57">Wall</span>
+<div class="seg" role="group" aria-label="Which wall">
+<sc-for list="{{iso.walls}}" as="it" hint-placeholder-count="4">
+<button type="button" class="vbtn" aria-pressed="{{it.on}}" onClick="{{it.pick}}" style="height: 36px; padding: 0 12px">{{it.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 28px 16px">
+<span class="mono" style="color: #5E5C57">Layers</span>
+<div class="seg" role="group" aria-label="Layer spacing">
+<sc-for list="{{spreadOpts}}" as="it" hint-placeholder-count="2">
+<button type="button" class="vbtn" aria-pressed="{{it.on}}" onClick="{{it.pick}}" style="height: 36px; padding: 0 12px">{{it.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="border-top: 1px solid #111111">
+<sc-for list="{{iso.layers}}" as="it" hint-placeholder-count="6">
+<div class="lrow" data-on="{{it.on}}">
+<button type="button" class="lbtn" aria-pressed="{{it.active}}" onClick="{{it.pick}}" onMouseEnter="{{it.enter}}" onMouseLeave="{{it.leave}}" onFocus="{{it.enter}}" onBlur="{{it.leave}}">
+<span class="lnum mono">{{it.num}}</span>
+<span class="ltext"><span class="lname">{{it.name}}</span><span class="lspec mono">{{it.spec}}</span></span>
+</button>
+<sc-if value="{{it.optional}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="tmini" aria-pressed="{{it.on}}" onClick="{{it.toggle}}" disabled="{{it.locked}}" aria-label="Include batt insulation"><span class="track" aria-hidden="true"><span class="knob"></span></span></button>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 28px 32px">
+<span class="mono" style="color: #5E5C57">{{iso.totalLabel}}</span>
+<span style="font-size: 20px; font-weight: 500; letter-spacing: -0.02em">{{iso.total}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{notIso}}" hint-placeholder-val="{{ true }}">
+<div class="intro" style="padding: 32px 28px 28px">
+<div class="mono" style="color: #5E5C57">Model 01</div>
+<h1 class="h1" style="margin: 12px 0 0; font-size: 72px; line-height: 0.88; font-weight: 600; letter-spacing: -0.05em">Shed 01</h1>
+<p style="margin: 16px 0 0; font-size: 16px; line-height: 1.45; color: #4F4D48; max-width: 34ch">Start from a look, then change anything. The model updates as you go.</p>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 28px 12px">
+<span class="mono" style="color: #5E5C57">Specifications</span>
+<div class="seg" role="group" aria-label="Units">
+<sc-for list="{{unitOpts}}" as="it" hint-placeholder-count="2">
+<button type="button" class="vbtn" aria-pressed="{{it.on}}" onClick="{{it.pick}}" style="height: 30px; padding: 0 10px">{{it.label}}</button>
+</sc-for>
+</div>
+</div>
+<div class="specs">
+<div class="cell">
+<span class="mono" style="color: #5E5C57">Footprint</span>
+<span style="font-size: 20px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap">{{spec.footprint}}</span>
+</div>
+<div class="cell">
+<span class="mono" style="color: #5E5C57">Floor area</span>
+<span style="font-size: 20px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap">{{spec.area}}</span>
+<span class="mono" style="color: #5E5C57; text-transform: none; letter-spacing: 0.02em">{{spec.area2}}</span>
+</div>
+<div class="cell">
+<span class="mono" style="color: #5E5C57">Peak height</span>
+<span style="font-size: 20px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap">{{spec.peak}}</span>
+<span class="mono" style="color: #5E5C57; text-transform: none; letter-spacing: 0.02em">{{spec.peak2}}</span>
+</div>
+<div class="cell">
+<span class="mono" style="color: #5E5C57">Foundation</span>
+<span style="font-size: 20px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap">{{spec.piles}}</span>
+<span class="mono" style="color: #5E5C57; text-transform: none; letter-spacing: 0.02em">Helical piles, included</span>
+</div>
+</div>
+
+<section class="sec" aria-labelledby="s1">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">01</span>
+<h2 id="s1" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Start from</h2>
+<span class="mono">{{val.look}}</span>
+</div>
+<div class="grid g2">
+<sc-for list="{{looks}}" as="it" hint-placeholder-count="4">
+<button type="button" class="opt" aria-pressed="{{it.on}}" onClick="{{it.pick}}">
+<span class="mark" aria-hidden="true"></span>
+<svg class="ico" viewBox="0 0 48 32" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+<span><span class="oname">{{it.label}}</span><span class="osub mono">{{it.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s2">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">02</span>
+<h2 id="s2" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Size</h2>
+<span class="mono">{{val.size}}</span>
+</div>
+<div class="grid g3">
+<sc-for list="{{sizes}}" as="it" hint-placeholder-count="3">
+<button type="button" class="opt" aria-pressed="{{it.on}}" onClick="{{it.pick}}">
+<span class="mark" aria-hidden="true"></span>
+<svg class="ico" viewBox="0 0 48 32" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+<span><span class="oname">{{it.label}}</span><span class="osub mono">{{it.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s3">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">03</span>
+<h2 id="s3" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Roof</h2>
+<span class="mono">{{val.roof}}</span>
+</div>
+<div class="grid g3">
+<sc-for list="{{roofs}}" as="it" hint-placeholder-count="4">
+<button type="button" class="opt" aria-pressed="{{it.on}}" onClick="{{it.pick}}">
+<span class="mark" aria-hidden="true"></span>
+<svg class="ico" viewBox="0 0 48 32" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+<span class="oname">{{it.label}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s4">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">04</span>
+<h2 id="s4" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Cladding</h2>
+<span class="mono">{{val.clad}}</span>
+</div>
+<div class="grid g2">
+<sc-for list="{{clads}}" as="it" hint-placeholder-count="4">
+<button type="button" class="opt" aria-pressed="{{it.on}}" onClick="{{it.pick}}">
+<span class="mark" aria-hidden="true"></span>
+<svg class="ico" viewBox="0 0 48 32" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+<span><span class="oname">{{it.label}}</span><span class="osub mono">{{it.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s5">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">05</span>
+<h2 id="s5" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Colour</h2>
+<span class="mono">{{val.colour}}</span>
+</div>
+<div class="sws">
+<sc-for list="{{colours}}" as="it" hint-placeholder-count="6">
+<button type="button" class="sw" aria-pressed="{{it.on}}" onClick="{{it.pick}}" aria-label="{{it.label}}">
+<span class="chip" style="background: {{it.hex}}"></span>
+<span class="swl mono">{{it.label}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s6">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">06</span>
+<h2 id="s6" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Trim and roof</h2>
+<span class="mono">{{val.trim}}</span>
+</div>
+<div class="sws">
+<sc-for list="{{trims}}" as="it" hint-placeholder-count="3">
+<button type="button" class="sw" aria-pressed="{{it.on}}" onClick="{{it.pick}}" aria-label="{{it.label}}">
+<span class="chip" style="background: {{it.hex}}"></span>
+<span class="swl mono">{{it.label}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s7">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">07</span>
+<h2 id="s7" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Door</h2>
+<span class="mono">{{val.door}}</span>
+</div>
+<div class="grid g2">
+<sc-for list="{{doors}}" as="it" hint-placeholder-count="4">
+<button type="button" class="opt" aria-pressed="{{it.on}}" onClick="{{it.pick}}">
+<span class="mark" aria-hidden="true"></span>
+<svg class="ico" viewBox="0 0 48 32" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+<span><span class="oname">{{it.label}}</span><span class="osub mono">{{it.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s8">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">08</span>
+<h2 id="s8" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Windows</h2>
+<span class="mono">{{val.win}}</span>
+</div>
+<div class="grid g2">
+<sc-for list="{{wins}}" as="it" hint-placeholder-count="4">
+<button type="button" class="opt" aria-pressed="{{it.on}}" onClick="{{it.pick}}">
+<span class="mark" aria-hidden="true"></span>
+<svg class="ico" viewBox="0 0 48 32" aria-hidden="true"><path d="{{it.icon}}"></path></svg>
+<span><span class="oname">{{it.label}}</span><span class="osub mono">{{it.sub}}</span></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{winWallShow}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; flex-wrap: wrap">
+<span class="mono" style="color: #5E5C57">Walls · pick any</span>
+<div class="seg" role="group" aria-label="Window walls">
+<sc-for list="{{winWalls}}" as="it" hint-placeholder-count="4">
+<button type="button" class="vbtn" aria-pressed="{{it.on}}" onClick="{{it.pick}}" disabled="{{it.disabled}}" style="height: 36px; padding: 0 12px">{{it.label}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{frontNote}}" hint-placeholder-val="{{ false }}">
+<p class="mono" style="margin: 10px 0 0; color: #5E5C57; text-transform: none; letter-spacing: 0.02em; font-size: 12px; text-align: right">The front wall works with the solid door.</p>
+</sc-if>
+</sc-if>
+</section>
+
+<section class="sec" aria-labelledby="s9">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">09</span>
+<h2 id="s9" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Use</h2>
+<span class="mono">{{val.use}}</span>
+</div>
+<div class="list">
+<button type="button" class="tog" aria-pressed="{{heatedOn}}" onClick="{{toggleHeated}}">
+<span class="tog-t">
+<span style="font-size: 16px; font-weight: 500; letter-spacing: -0.01em">Heated and occupied</span>
+<span class="mono" style="color: #5E5C57; text-transform: none; letter-spacing: 0.01em; font-size: 12px">Adds a ductless heat pump and a hydro meter</span>
+</span>
+<span class="track" aria-hidden="true"><span class="knob"></span></span>
+</button>
+</div>
+</section>
+
+<section class="sec" aria-labelledby="s10" style="border-bottom: 0">
+<div class="sec-h">
+<span class="mono" style="color: #5E5C57">10</span>
+<h2 id="s10" class="h2" style="margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; flex: 1">Extras</h2>
+<span class="mono">{{val.extras}}</span>
+</div>
+<div class="list">
+<sc-for list="{{extras}}" as="it" hint-placeholder-count="5">
+<button type="button" class="tog" aria-pressed="{{it.on}}" onClick="{{it.pick}}" disabled="{{it.locked}}">
+<span class="tog-t">
+<span style="font-size: 16px; font-weight: 500; letter-spacing: -0.01em">{{it.label}}</span>
+<span class="mono" style="color: #5E5C57; text-transform: none; letter-spacing: 0.01em; font-size: 12px">{{it.sub}}</span>
+</span>
+<span class="track" aria-hidden="true"><span class="knob"></span></span>
+</button>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+</div>
+
+<div class="foot">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px">
+<div style="min-width: 0">
+<div class="mono" style="color: #5E5C57">Your build</div>
+<div aria-live="polite" style="font-size: 15px; font-weight: 500; margin-top: 6px; letter-spacing: -0.01em">{{summary}}</div>
+</div>
+<div style="text-align: right; flex: none">
+<div class="mono" style="color: #5E5C57">Estimate</div>
+<div style="font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin-top: 4px">[PRICE]</div>
+</div>
+</div>
+<button type="button" class="cta">
+<span>Request a quote</span>
+<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 1.6"><path d="M4 12h15M13 6l6 6-6 6"></path></svg>
+</button>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<span class="mono fnote" style="color: #5E5C57">Prices and lead times to come</span>
+<button type="button" class="lnk mono" onClick="{{reset}}">Reset</button>
+</div>
+</div>
+</aside>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startLook":{"editor":"enum","options":["monolith","nordic","workshop","pavilion"],"default":"monolith","section":"Configurator"},"units":{"editor":"enum","options":["imperial","metric"],"default":"imperial","section":"Configurator"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  cat() {
+    if (this._cat) return this._cat;
+    this._cat = {
+      looks: [
+        { id: 'monolith', label: 'Monolith', sub: 'Carbon board, flat roof', roof: 'flat',
+          cfg: { size: 'm', roof: 'flat', clad: 'vboard', colour: 'carbon', trim: 'black', door: 'solid', win: 'clerestory', deck: false, light: true, solar: false } },
+        { id: 'nordic', label: 'Nordic', sub: 'Bone lap, gable roof', roof: 'gable',
+          cfg: { size: 'm', roof: 'gable', clad: 'hlap', colour: 'bone', trim: 'black', door: 'french', win: 'round', deck: true, light: true, solar: false } },
+        { id: 'workshop', label: 'Workshop', sub: 'Steel seam, skillion', roof: 'skillion',
+          cfg: { size: 'l', roof: 'skillion', clad: 'seam', colour: 'concrete', trim: 'aluminium', door: 'rollup', win: 'clerestory', deck: false, light: true, solar: true } },
+        { id: 'pavilion', label: 'Pavilion', sub: 'Cedar board, skillion', roof: 'skillion',
+          cfg: { size: 'l', roof: 'skillion', clad: 'vboard', colour: 'cedar', trim: 'bronze', door: 'slider', win: 'picture', deck: true, light: true, solar: false } }
+      ],
+      sizes: [
+        { id: 's', name: 'Compact', w: 10, d: 8 },
+        { id: 'm', name: 'Standard', w: 10, d: 10 },
+        { id: 'l', name: 'Studio', w: 12, d: 10 }
+      ],
+      roofs: [
+        { id: 'flat', label: 'Flat', icon: 'M6 11H42M10 11V27M38 11V27M3 27H45' },
+        { id: 'skillion', label: 'Skillion', icon: 'M6 13L42 6M10 12.2V27M38 6.8V27M3 27H45' },
+        { id: 'gable', label: 'Gable', icon: 'M6 16L24 5L42 16M10 13.6V27M38 13.6V27M3 27H45' }
+      ],
+      clads: [
+        { id: 'vboard', label: 'Board and batten', sub: 'Vertical timber', icon: 'M10 5H38V27H10ZM17 5V27M24 5V27M31 5V27' },
+        { id: 'hlap', label: 'Lap siding', sub: 'Horizontal timber', icon: 'M10 5H38V27H10ZM10 10.5H38M10 16H38M10 21.5H38' },
+        { id: 'seam', label: 'Standing seam', sub: 'Steel', icon: 'M10 5H38V27H10ZM19 5V27M20.5 5V27M28 5V27M29.5 5V27' },
+        { id: 'panel', label: 'Flat panel', sub: 'Fibre cement', icon: 'M10 5H38V27H10ZM24 5V27M10 16H38' }
+      ],
+      colours: [
+        { id: 'carbon', label: 'Carbon', hex: '#1d1d1d' },
+        { id: 'bone', label: 'Bone', hex: '#e4dfd3' },
+        { id: 'concrete', label: 'Concrete', hex: '#9a978f' },
+        { id: 'cedar', label: 'Cedar', hex: '#a8683f' },
+        { id: 'oxide', label: 'Oxide', hex: '#7a3920' },
+        { id: 'moss', label: 'Moss', hex: '#4b5541' }
+      ],
+      trims: [
+        { id: 'black', label: 'Black', hex: '#151515' },
+        { id: 'aluminium', label: 'Aluminium', hex: '#b4b6b9' },
+        { id: 'bronze', label: 'Bronze', hex: '#5b4330' }
+      ],
+      doors: [
+        { id: 'solid', label: 'Solid', sub: 'Timber, single', icon: 'M3 27H45M12 27V6H22V27M19.5 14V19' },
+        { id: 'french', label: 'French', sub: 'Glazed pair', icon: 'M3 27H45M13 27V6H35V27M24 6V27M13 22H35M21.5 13V17M26.5 13V17' },
+        { id: 'slider', label: 'Slider', sub: 'Glass wall', icon: 'M3 27H45M8 27V5H40V27M24 5V27M27.5 12V20' },
+        { id: 'rollup', label: 'Roll-up', sub: 'Workshop door', icon: 'M3 27H45M12 27V7H36V27M12 11H36M12 15H36M12 19H36M12 23H36' }
+      ],
+      wins: [
+        { id: 'none', label: 'None', sub: 'Solid walls', icon: 'M8 5H40V27H8Z' },
+        { id: 'clerestory', label: 'Clerestory', sub: 'High strip', icon: 'M8 5H40V27H8ZM12 8H36V12H12Z' },
+        { id: 'picture', label: 'Picture', sub: 'Pick the wall', icon: 'M8 5H40V27H8ZM17 10H31V22H17Z' },
+        { id: 'round', label: 'Round', sub: 'Pick the wall', icon: 'M8 5H40V27H8ZM18 16A6 6 0 1 0 30 16A6 6 0 1 0 18 16Z' }
+      ],
+      winWalls: [
+        { id: 'left', label: 'Left' },
+        { id: 'right', label: 'Right' },
+        { id: 'rear', label: 'Rear' },
+        { id: 'front', label: 'Front' }
+      ],
+      extras: [
+        { id: 'deck', label: 'Deck', sub: 'Timber platform and steps at the entry' },
+        { id: 'light', label: 'Wall light', sub: 'Sconce beside the door' },
+        { id: 'pot', label: 'Pot lights', sub: 'Two recessed lights in the front soffit' },
+        { id: 'solar', label: 'Solar array', sub: 'Panels on the roof' },
+        { id: 'batt', label: 'Batt insulation', sub: 'Fills the wall, roof and floor cavities' }
+      ],
+      modes: [
+        { id: 'day', label: 'Day' },
+        { id: 'dusk', label: 'Dusk' },
+        { id: 'night', label: 'Night' }
+      ],
+      views: [
+        { id: 'hero', label: '3/4' },
+        { id: 'front', label: 'Front' },
+        { id: 'side', label: 'Side' },
+        { id: 'rear', label: 'Rear' },
+        { id: 'top', label: 'Plan' }
+      ],
+      asm: [
+        { id: 'all', label: 'All' },
+        { id: 'roof', label: 'Roof' },
+        { id: 'walls', label: 'Walls' },
+        { id: 'floor', label: 'Floor' },
+        { id: 'foundation', label: 'Foundation' }
+      ],
+      walls: [
+        { id: 'front', label: 'Front' },
+        { id: 'rear', label: 'Rear' },
+        { id: 'left', label: 'Left' },
+        { id: 'right', label: 'Right' }
+      ]
+    };
+    return this._cat;
+  }
+
+  startLook() {
+    const looks = this.cat().looks;
+    const id = this.props.startLook ?? 'monolith';
+    return looks.find((l) => l.id === id) || looks[0];
+  }
+
+  st() {
+    const base = {
+      mode: 'day', units: this.props.units ?? 'imperial', view: 'hero', viewNonce: 0, explode: false, spin: true,
+      touched: false, ready: false, glError: false, winWalls: ['right'], heated: false, pot: false, batt: true,
+      iso: null, spread: true, layer: -1, hoverLayer: -1, lastWall: 'front'
+    };
+    return Object.assign(base, this.startLook().cfg, this.state || {});
+  }
+
+  effWalls(s) {
+    const order = ['front', 'right', 'rear', 'left'];
+    const want = Array.isArray(s.winWalls) ? s.winWalls : ['right'];
+    const list = order.filter((w) => want.includes(w) && !(w === 'front' && s.door !== 'solid'));
+    return list.length ? list : ['right'];
+  }
+
+  viewCfg() {
+    const s = this.st();
+    return {
+      size: s.size, roof: s.roof, clad: s.clad, colour: s.colour, trim: s.trim, door: s.door, win: s.win,
+      winWalls: this.effWalls(s), heated: !!s.heated, deck: s.deck, light: s.light, pot: s.pot, solar: s.solar, batt: !!s.batt || !!s.heated,
+      mode: s.mode, view: s.view, viewNonce: s.viewNonce, explode: s.explode, spin: s.spin,
+      iso: s.explode ? s.iso : null, spread: s.spread,
+      layer: s.hoverLayer >= 0 ? s.hoverLayer : s.layer
+    };
+  }
+
+  componentDidMount() {
+    this._alive = true;
+    this.boot();
+  }
+
+  componentDidUpdate() {
+    if (this.viewer) this.viewer.set(this.viewCfg());
+  }
+
+  componentWillUnmount() {
+    this._alive = false;
+    clearTimeout(this._bootT);
+    if (this._onScroll) {
+      document.removeEventListener('scroll', this._onScroll, true);
+      window.removeEventListener('resize', this._onScroll);
+      if (this._mq && this._mq.removeEventListener) this._mq.removeEventListener('change', this._onScroll);
+    }
+    if (this._raf2) cancelAnimationFrame(this._raf2);
+    if (this.viewer) { this.viewer.dispose(); this.viewer = null; }
+  }
+
+  boot() {
+    if (!this._alive || this.viewer) return;
+    if (!this._canvas || !window.ShedViewer) {
+      this._tries = (this._tries || 0) + 1;
+      if (this._tries < 150) this._bootT = setTimeout(() => this.boot(), 100);
+      else this.setState({ glError: true });
+      return;
+    }
+    try {
+      this.viewer = window.ShedViewer.create(this._canvas, {
+        onInteract: () => this.onInteract(),
+        onReady: () => { if (this._alive) this.setState({ ready: true }); },
+        onSelect: (id) => this.isolate(id),
+        onLayer: (n) => { const s = this.st(); this.setState({ layer: s.layer === n ? -1 : n, hoverLayer: -1 }); }
+      });
+      this.viewer.set(this.viewCfg());
+    } catch (e) {
+      this.viewer = null;
+      this.setState({ glError: true });
+    }
+  }
+
+  isolate(id) {
+    const s = this.st();
+    const patch = { iso: id, layer: -1, hoverLayer: -1, spread: true, spin: false, view: null, touched: true, explode: true };
+    if (id && id.indexOf('wall-') === 0) patch.lastWall = id.slice(5);
+    this.setState(patch);
+  }
+
+  onInteract() {
+    const s = this.st();
+    if (s.spin || !s.touched || s.view) this.setState({ spin: false, touched: true, view: null });
+  }
+
+  appRef() {
+    if (!this._appFn) this._appFn = (el) => { this._appEl = el; };
+    return this._appFn;
+  }
+
+  viewerRef() {
+    if (!this._vFn) this._vFn = (el) => { this._viewerEl = el; this.bindScroll(); };
+    return this._vFn;
+  }
+
+  panelRef() {
+    if (!this._pFn) this._pFn = (el) => { this._panelEl = el; this.bindScroll(); };
+    return this._pFn;
+  }
+
+  /**
+   * Phones: the sticky viewer's visible height follows the top of the options panel,
+   * so it shrinks one pixel per pixel scrolled until it reaches its compact size.
+   * The model scales with it (a transform, no re-render), so the motion stays smooth.
+   */
+  bindScroll() {
+    if (this._onScroll || !this._viewerEl || !this._panelEl) return;
+    this._mq = window.matchMedia ? window.matchMedia('(max-width: 960px)') : null;
+    const vars = ['--vh', '--vfull', '--k', '--p'];
+    const update = () => {
+      this._raf2 = 0;
+      const v = this._viewerEl, pnl = this._panelEl;
+      if (!v || !pnl) return;
+      if (this._mq && !this._mq.matches) {
+        if (v.hasAttribute('data-c')) { v.removeAttribute('data-c'); vars.forEach((n) => v.style.removeProperty(n)); }
+        return;
+      }
+      const full = v.offsetHeight;
+      const min = parseFloat(getComputedStyle(v).getPropertyValue('--vmin')) || 260;
+      const h = Math.max(min, Math.min(full, pnl.getBoundingClientRect().top - v.getBoundingClientRect().top));
+      const p = full > min ? (full - h) / (full - min) : 0;
+      v.style.setProperty('--vfull', full + 'px');
+      v.style.setProperty('--vh', h.toFixed(1) + 'px');
+      v.style.setProperty('--k', (h / full).toFixed(4));
+      v.style.setProperty('--p', p.toFixed(4));
+      const c = p > 0.5 ? '1' : '0';
+      if (v.getAttribute('data-c') !== c) v.setAttribute('data-c', c);
+    };
+    this._onScroll = () => { if (!this._raf2) this._raf2 = requestAnimationFrame(update); };
+    document.addEventListener('scroll', this._onScroll, { capture: true, passive: true });
+    window.addEventListener('resize', this._onScroll);
+    if (this._mq && this._mq.addEventListener) this._mq.addEventListener('change', this._onScroll);
+    update();
+  }
+
+  canvasRef() {
+    if (!this._refFn) {
+      this._refFn = (el) => {
+        if (el && el !== this._canvas) {
+          if (this.viewer) { this.viewer.dispose(); this.viewer = null; }
+          this._canvas = el;
+          this.boot();
+        }
+      };
+    }
+    return this._refFn;
+  }
+
+  inches(m) {
+    const e = Math.round((m / 0.0254) * 8);
+    const whole = Math.floor(e / 8);
+    let n = e % 8, d = 8;
+    while (n && n % 2 === 0) { n /= 2; d /= 2; }
+    return whole + (n ? ' ' + n + '/' + d : '') + '″';
+  }
+
+  renderVals() {
+    const C = this.cat();
+    const s = this.st();
+    const imperial = s.units !== 'metric';
+    const FT = 0.3048;
+    const SV = window.ShedViewer || null;
+    const set = (patch) => () => this.setState(patch);
+    const pick = (key, list) => list.map((o) => Object.assign({}, o, { on: s[key] === o.id, pick: set({ [key]: o.id }) }));
+    const nameOf = (list, id) => { const o = list.find((x) => x.id === id); return o ? o.label : ''; };
+
+    const active = C.looks.find((l) => Object.keys(l.cfg).every((k) => l.cfg[k] === s[k]));
+    const roofIcon = (id) => (C.roofs.find((r) => r.id === id) || C.roofs[0]).icon;
+
+    const sizeLabel = (o) => imperial ? o.d + ' × ' + o.w + ' ft' : (o.d * FT).toFixed(1) + ' × ' + (o.w * FT).toFixed(1) + ' m';
+    const sizeIcon = (o) => {
+      const w = o.w * 2.4, h = o.d * 2.4, x = 24 - w / 2, y = 16 - h / 2;
+      return 'M' + x + ' ' + y + 'H' + (x + w) + 'V' + (y + h) + 'H' + x + 'Z';
+    };
+    const sizes = C.sizes.map((o) => ({
+      id: o.id, label: sizeLabel(o), icon: sizeIcon(o),
+      sub: o.name + ' · ' + (imperial ? (o.w * o.d) + ' ft²' : (o.w * o.d * FT * FT).toFixed(1) + ' m²'),
+      on: s.size === o.id, pick: set({ size: o.id })
+    }));
+    const curSize = C.sizes.find((o) => o.id === s.size) || C.sizes[1];
+
+    const ftIn = (m) => { const inch = Math.round(m / 0.0254); return Math.floor(inch / 12) + '′ ' + (inch % 12) + '″'; };
+    const sp = SV && SV.specs ? SV.specs(s) : null;
+    const W = curSize.w * FT, D = curSize.d * FT;
+    const spec = {
+      footprint: sizeLabel(curSize),
+      area: imperial ? (curSize.w * curSize.d) + ' ft²' : (W * D).toFixed(1) + ' m²',
+      area2: imperial ? (W * D).toFixed(1) + ' m²' : (curSize.w * curSize.d) + ' ft²',
+      peak: sp ? (imperial ? ftIn(sp.peak) : sp.peak.toFixed(2) + ' m') : '—',
+      peak2: sp ? (imperial ? sp.peak.toFixed(2) + ' m' : ftIn(sp.peak)) : '',
+      piles: sp ? sp.piles + ' piles' : '—'
+    };
+
+    const roofName = nameOf(C.roofs, s.roof);
+    const extrasOn = C.extras.filter((x) => s[x.id]).map((x) => x.label);
+    const eff = this.effWalls(s);
+
+    // assembly isolation
+    const isoId = s.explode ? s.iso : null;
+    const info = isoId && SV && SV.assembly ? SV.assembly(this.viewCfg(), isoId) : null;
+    const hl = s.hoverLayer >= 0 ? s.hoverLayer : s.layer;
+    const iso = info ? {
+      title: info.title,
+      order: info.order,
+      isWall: isoId.indexOf('wall-') === 0,
+      walls: C.walls.map((w) => ({ label: w.label, on: isoId === 'wall-' + w.id, pick: () => this.isolate('wall-' + w.id) })),
+      layers: info.layers.map((l) => ({
+        num: (l.n < 10 ? '0' : '') + l.n,
+        name: l.name,
+        spec: l.optional && s.heated ? 'Required when heated' : (l.optional && l.on === false ? 'Not included · ' + l.spec : l.spec),
+        on: l.on !== false,
+        optional: !!l.optional,
+        locked: !!l.optional && !!s.heated,
+        active: hl === l.n,
+        pick: () => { const c = this.st(); this.setState({ layer: c.layer === l.n ? -1 : l.n }); },
+        enter: set({ hoverLayer: l.n }),
+        leave: set({ hoverLayer: -1 }),
+        toggle: () => { const c = this.st(); if (!c.heated) this.setState({ batt: !c.batt }); }
+      })),
+      totalLabel: info.total ? 'Total thickness' : 'Foundation',
+      total: info.total ? (imperial ? this.inches(info.total) + ' · ' + Math.round(info.total * 1000) + ' mm' : Math.round(info.total * 1000) + ' mm · ' + this.inches(info.total)) : (info.count + ' helical piles')
+    } : { title: '', order: '', isWall: false, walls: [], layers: [], totalLabel: '', total: '' };
+    const asmOn = isoId ? (isoId.indexOf('wall-') === 0 ? 'walls' : isoId) : 'all';
+
+    return {
+      mode: s.mode,
+      giant: isoId && info ? info.title.toUpperCase() : (active ? active.label.toUpperCase() : 'CUSTOM'),
+      viewLabel: s.view === 'top' && !s.explode ? 'Plan · cut ' + (imperial ? '4′' : '1.22 m') + ' above the floor' : sizeLabel(curSize) + ' · ' + roofName + ' roof',
+      planOn: s.view === 'top' && !s.explode && !s.glError,
+      modes: pick('mode', C.modes),
+      views: C.views.map((o) => ({ label: o.label, on: s.view === o.id, pick: set({ view: o.id, viewNonce: (s.viewNonce || 0) + 1, spin: false }) })),
+      explodeOn: !!s.explode,
+      spinOn: !!s.spin,
+      toggleExplode: set(Object.assign({ explode: !s.explode, iso: null, layer: -1, hoverLayer: -1, spin: false }, s.view === 'top' ? { view: 'hero', viewNonce: (s.viewNonce || 0) + 1 } : {})),
+      toggleSpin: set({ spin: !s.spin }),
+      asmShow: !!s.explode && !s.glError,
+      asmOpts: C.asm.map((a) => ({
+        label: a.label, on: asmOn === a.id,
+        pick: a.id === 'all' ? set({ iso: null, layer: -1, hoverLayer: -1 }) : () => this.isolate(a.id === 'walls' ? 'wall-' + (this.st().lastWall || 'front') : a.id)
+      })),
+      asmHint: isoId ? 'Click a layer to highlight it' : 'Pick an assembly, or click a part of the model',
+      showHint: !s.touched && !s.glError && !(s.view === 'top' && !s.explode),
+      loading: !s.ready && !s.glError,
+      glError: !!s.glError,
+      canvasRef: this.canvasRef(),
+      appRef: this.appRef(),
+      viewerRef: this.viewerRef(),
+      panelRef: this.panelRef(),
+      expandViewer: () => {
+        const el = this._appEl;
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      isoOn: !!info,
+      notIso: !info,
+      iso: iso,
+      backToBuilding: set({ iso: null, layer: -1, hoverLayer: -1 }),
+      spreadOpts: [
+        { label: 'Apart', on: s.spread !== false, pick: set({ spread: true }) },
+        { label: 'Together', on: s.spread === false, pick: set({ spread: false }) }
+      ],
+      unitOpts: [
+        { label: 'ft', on: imperial, pick: set({ units: 'imperial' }) },
+        { label: 'm', on: !imperial, pick: set({ units: 'metric' }) }
+      ],
+      spec: spec,
+      looks: C.looks.map((l) => ({ label: l.label, sub: l.sub, icon: roofIcon(l.roof), on: active === l, pick: set(Object.assign({}, l.cfg)) })),
+      sizes: sizes,
+      roofs: pick('roof', C.roofs),
+      clads: pick('clad', C.clads),
+      colours: pick('colour', C.colours),
+      trims: pick('trim', C.trims),
+      doors: pick('door', C.doors),
+      wins: pick('win', C.wins),
+      winWallShow: s.win === 'picture' || s.win === 'round',
+      winWalls: C.winWalls.map((w) => ({
+        label: w.label, on: eff.includes(w.id), disabled: w.id === 'front' && s.door !== 'solid',
+        pick: () => { const c = this.st(); const cur = this.effWalls(c); const next = cur.includes(w.id) ? cur.filter((x) => x !== w.id) : cur.concat(w.id); if (next.length) this.setState({ winWalls: next }); }
+      })),
+      frontNote: s.door !== 'solid',
+      heatedOn: !!s.heated,
+      toggleHeated: set({ heated: !s.heated, batt: true }),
+      extras: C.extras.map((x) => Object.assign({}, x, {
+        on: x.id === 'batt' ? (!!s.batt || !!s.heated) : !!s[x.id],
+        locked: x.id === 'batt' && !!s.heated,
+        sub: x.id === 'batt' && s.heated ? 'Required when heated' : x.sub,
+        pick: set({ [x.id]: !s[x.id] })
+      })),
+      val: {
+        look: active ? active.label : 'Custom',
+        size: nameOf(sizes, s.size),
+        roof: roofName,
+        clad: nameOf(C.clads, s.clad),
+        colour: nameOf(C.colours, s.colour),
+        trim: nameOf(C.trims, s.trim),
+        door: nameOf(C.doors, s.door),
+        win: nameOf(C.wins, s.win) + ((s.win === 'picture' || s.win === 'round') ? ' · ' + (eff.length > 2 ? eff.length + ' walls' : eff.map((x) => nameOf(C.winWalls, x)).join(', ')) : ''),
+        use: s.heated ? 'Heated' : 'Unheated',
+        extras: extrasOn.length ? extrasOn.length + ' added' : 'None'
+      },
+      summary: (active ? active.label : 'Custom') + ' · ' + sizeLabel(curSize) + ' · ' + roofName + ' roof' + (s.heated ? ' · Heated' : ''),
+      reset: set(Object.assign({}, this.startLook().cfg, { explode: false, iso: null, layer: -1, hoverLayer: -1, winWalls: ['right'], heated: false, pot: false, batt: true, view: 'hero', viewNonce: (s.viewNonce || 0) + 1, spin: false }))
+    };
+  }
+}
+</script>
+</body>
+</html>
